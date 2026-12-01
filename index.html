@@ -1,0 +1,804 @@
+﻿ 
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123e2b">
+<title>Trang thông tin đơn vị và đăng ký thăm</title>
+
+<!-- Thư viện tạo mã QR -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+#background{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:url('background.jpg') no-repeat center center fixed;
+  background-size:cover;
+  z-index:-1;
+}
+
+body{
+  font-family:Arial,sans-serif;
+  color:#000;
+}
+
+header{
+  background:rgba(255,255,255,.8);
+  padding:20px;
+  text-align:center;
+  backdrop-filter:blur(5px);
+  border-radius:0 0 20px 20px;
+  box-shadow:0 4px 10px rgba(0,0,0,.5);
+  position:fixed;
+  top:0;width:100%;
+  z-index:1000;
+}
+
+header h1{
+  font-size:1.7rem;
+  margin-bottom:10px;
+  color:#007BFF;
+}
+
+section{
+  max-width:900px;
+  margin:150px auto 30px;
+  padding:10px;
+}
+
+.card{
+  background:rgba(0,33,33,.4);
+  backdrop-filter:blur(15px);
+  padding:25px;
+  margin:20px 0;
+  border-radius:20px;
+  box-shadow:0 6px 15px rgba(0,0,0,.3);
+  color:#fff;
+  transition:transform .3s;
+}
+
+.card:hover{transform:translateY(-3px)}
+
+#gth h2,#anh h2,#qd h2{color:#F5F5DC}
+
+p,ul{
+  line-height:1.6;
+  color:#fff;
+  text-align:justify;
+}
+
+ul li{margin-bottom:8px}
+
+.image-row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin-top:10px;
+}
+
+.image-item{
+  width:25%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.image-item img{
+  width:100%;
+  height:150px;
+  border-radius:12px;
+  object-fit:cover;
+}
+
+.image-item p{
+  margin-top:5px;
+  text-align:center;
+  font-size:.75rem;
+}
+
+.container{
+  max-width:600px;
+  margin:50px auto;
+  background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(173,216,230,.9));
+  backdrop-filter:blur(12px);
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 8px 25px rgba(0,0,0,.5);
+  border:2px solid #1e90ff;
+}
+
+.container h2{
+  text-align:center;
+  margin-bottom:25px;
+  color:#003366;
+}
+
+label{
+  display:block;
+  font-weight:bold;
+  margin-top:15px;
+  color:#003366;
+}
+
+input,select{
+  width:100%;
+  padding:12px;
+  margin-top:6px;
+  border-radius:10px;
+  border:2px solid #1e90ff;
+  background:rgba(255,255,255,.8);
+  color:#000;
+}
+
+input:focus,select:focus{
+  outline:none;
+  border-color:#ff4500;
+}
+
+button{cursor:pointer}
+
+button[type="submit"]{
+  width:100%;
+  padding:15px;
+  margin-top:20px;
+  border:none;
+  border-radius:10px;
+  background:#ff4500;
+  color:#fff;
+  font-size:16px;
+  font-weight:bold;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);
+}
+
+button[type="submit"]:disabled{
+  background:#888;
+  cursor:not-allowed;
+}
+
+#status{
+  text-align:center;
+  margin-top:15px;
+  font-weight:bold;
+  color:#c0392b;
+}
+
+/* KHU VỰC HIỂN THỊ QR */
+#qrResult{
+  display:none;
+  max-width:600px;
+  margin:25px auto;
+  padding:25px;
+  background:#fff;
+  border:3px solid #198754;
+  border-radius:20px;
+  box-shadow:0 8px 25px rgba(0,0,0,.3);
+  text-align:center;
+}
+
+.qr-success{
+  color:#198754;
+  font-size:22px;
+  font-weight:bold;
+  margin-bottom:12px;
+}
+
+.qr-description{
+  color:#333;
+  line-height:1.6;
+  text-align:center;
+  margin:10px 0;
+}
+
+#qrcode{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:15px;
+  margin:15px auto;
+  background:#fff;
+  width:max-content;
+  border:1px solid #ddd;
+  border-radius:12px;
+}
+
+#qrcode img,#qrcode canvas{
+  max-width:100%;
+  height:auto;
+}
+
+.qr-code-text{
+  font-size:13px;
+  color:#555;
+  overflow-wrap:anywhere;
+  margin:10px 0;
+}
+
+.qr-button{
+  border:none;
+  padding:12px 18px;
+  border-radius:9px;
+  color:#fff;
+  font-weight:bold;
+  margin:5px;
+}
+
+.btn-download{background:#198754}
+.btn-print{background:#0755a5}
+
+.qr-warning{
+  background:#fff4d6;
+  border:1px solid #e6b84a;
+  color:#805b00;
+  border-radius:10px;
+  padding:12px;
+  margin-top:15px;
+  font-size:13px;
+  line-height:1.6;
+  text-align:left;
+}
+
+/* TRA CỨU */
+#statusContainer{
+  max-width:500px;
+  margin:40px auto 60px;
+  padding:20px;
+  background:#fff;
+  border-radius:15px;
+  box-shadow:0 6px 20px rgba(0,0,0,.4);
+  border:2px solid #1e90ff;
+  text-align:center;
+}
+
+#statusContainer h2{color:#003366}
+
+#statusContainer input{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border-radius:10px;
+  border:2px solid #1e90ff;
+}
+
+#statusContainer button{
+  margin-top:12px;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  color:#fff;
+}
+
+#statusResult{
+  margin-top:15px;
+  font-weight:bold;
+  text-align:left;
+  line-height:1.8;
+}
+
+@media(max-width:600px){
+  header h1{font-size:1.2rem}
+  section{margin-top:125px}
+  .card{padding:15px;margin:15px 5px}
+  .container{padding:20px;margin:30px 10px}
+  .image-item{width:48%}
+  .image-item img{height:130px}
+  #qrResult{margin:20px 10px;padding:15px}
+  #statusContainer{margin:30px 10px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="background"></div>
+
+<header>
+  <h1>TIỂU ĐOÀN 2, TRUNG ĐOÀN 1</h1>
+</header>
+
+<section>
+
+  <div class="card" id="gth">
+    <h2>Giới thiệu</h2>
+    <p>Tiểu đoàn 2 là đơn vị trực thuộc Trung đoàn 1, Sư đoàn 9, Quân đoàn 34, có nhiệm vụ huấn luyện, sẵn sàng chiến đấu, quản lý và rèn luyện bộ đội. Đơn vị thường xuyên tổ chức huấn luyện theo đúng chương trình, kế hoạch, góp phần nâng cao bản lĩnh chính trị, trình độ quân sự và ý thức kỷ luật cho cán bộ, chiến sĩ. Bên cạnh đó, Tiểu đoàn tích cực tham gia công tác dân vận, giúp đỡ nhân dân phòng, chống và khắc phục hậu quả thiên tai, góp phần xây dựng hình ảnh cao đẹp Bộ đội Cụ Hồ trong lòng nhân dân.</p>
+  </div>
+
+  <div class="card" id="anh">
+    <h2>Ảnh Đơn Vị</h2>
+    <div class="image-row">
+      <div class="image-item"><img src="anh1.jpg" alt="Ảnh 1"><p>Diễn tập chiến thuật</p></div>
+      <div class="image-item"><img src="anh2.jpg" alt="Ảnh 2"><p>Khen thưởng tập thể, cá nhân suất sắc</p></div>
+      <div class="image-item"><img src="anh3.jpg" alt="Ảnh 3"><p>Chăm sóc khuôn viên đơn vị</p></div>
+      <div class="image-item"><img src="anh4.jpg" alt="Ảnh 4"><p>Hoàn thành tốt nhiệm vụ diễn tập</p></div>
+      <div class="image-item"><img src="anh5.jpg" alt="Ảnh 5"><p>Nắm tư tưởng bộ đội</p></div>
+      <div class="image-item"><img src="anh6.jpg" alt="Ảnh 6"><p>Công tác dân vận</p></div>
+    </div>
+  </div>
+
+  <div class="card" id="qd">
+    <h2>Quy định thăm gặp</h2>
+    <ul>
+      <li>Mang CCCD/định danh hợp lệ.</li>
+      <li>Tuân thủ hướng dẫn của cán bộ trực.</li>
+      <li>Không chụp ảnh tại khu vực cấm.</li>
+    </ul>
+  </div>
+
+</section>
+
+<!-- BIỂU MẪU ĐĂNG KÝ -->
+<div class="container">
+
+  <h2>ĐĂNG KÝ VÀO THĂM QUÂN NHÂN</h2>
+
+  <form id="visitForm">
+
+    <label>Họ tên khách:</label>
+    <input type="text" id="hoten" placeholder="Nhập họ tên" required>
+
+    <label>Số CCCD:</label>
+    <input type="text" id="cccd" placeholder="Nhập CCCD" required>
+
+    <label>Mối quan hệ:</label>
+    <input type="text" id="quanhe" placeholder="Nhập quan hệ" required>
+
+    <label>Số lượng người lên thăm:</label>
+    <input type="number" id="soluong" min="1" placeholder="Nhập số lượng" required>
+
+    <label>Phương tiện:</label>
+    <input type="text" id="phuongtien" placeholder="Phương tiện" required>
+
+    <label>Tên quân nhân muốn thăm:</label>
+    <input type="text" id="quannhan" placeholder="Nhập tên quân nhân" required>
+
+    <label>Số điện thoại:</label>
+    <input type="tel" id="sdt" placeholder="Nhập số điện thoại" required>
+
+    <label>Tỉnh/Thành phố:</label>
+    <input type="text" id="tinhthanh" placeholder="Nhập tỉnh/thành" required>
+
+    <label>Đơn vị:</label>
+    <input type="text" id="donvi" placeholder="Nhập đơn vị" required>
+
+    <label>Dự kiến ngày thăm:</label>
+    <input type="date" id="ngaytham" required>
+
+    <label>Giờ bắt đầu:</label>
+    <input type="time" id="giobatdau" value="07:00" required>
+
+    <label>Giờ kết thúc:</label>
+    <input type="time" id="gioketthuc" value="09:00" required>
+
+    <button type="submit" id="submitBtn">GỬI ĐĂNG KÝ</button>
+
+  </form>
+
+  <p id="status" role="status"></p>
+</div>
+
+<!-- KẾT QUẢ QR -->
+<div id="qrResult">
+
+  <div class="qr-success">✓ ĐĂNG KÝ THÀNH CÔNG</div>
+
+  <p class="qr-description">
+    Hệ thống đã tạo mã QR riêng cho lượt đăng ký của bạn.
+    Vui lòng lưu mã QR và xuất trình cho cán bộ trực khi đến đơn vị.
+  </p>
+
+  <div id="qrcode"></div>
+
+  <div class="qr-code-text">
+    Mã đăng ký: <strong id="maQRText"></strong>
+  </div>
+
+  <button class="qr-button btn-download" onclick="downloadQR()">
+    TẢI ẢNH MÃ QR
+  </button>
+
+  <button class="qr-button btn-print" onclick="printQR()">
+    IN MÃ QR
+  </button>
+
+  <div class="qr-warning">
+    <strong>LƯU Ý:</strong><br>
+    1. Mỗi mã QR chỉ sử dụng cho một lượt đăng ký.<br>
+    2. Vui lòng giữ mã QR để xuất trình khi đến thăm.<br>
+    3. Mã QR không thay thế giấy tờ tùy thân hợp lệ.<br>
+    4. Không chia sẻ mã QR cho người khác.
+  </div>
+
+</div>
+
+<!-- TRA CỨU -->
+<div id="statusContainer">
+
+  <h2>TRA CỨU TRẠNG THÁI ĐĂNG KÝ</h2>
+
+  <input id="cccdCheck" placeholder="Nhập CCCD">
+
+  <button onclick="checkStatus()" style="width:100%;background:#ff4500">
+    TRA CỨU
+  </button>
+
+  <button id="btnHide" onclick="hideStatus()" style="background:#777">
+    ẨN THÔNG TIN
+  </button>
+
+  <button id="btnShow" onclick="showStatus()" style="display:none;background:#1e90ff">
+    HIỆN THÔNG TIN
+  </button>
+
+  <div id="statusResult"></div>
+
+</div>
+
+<script>
+
+// ======================================================
+// CẤU HÌNH API
+// ======================================================
+
+const API_URL = "https://script.google.com/macros/s/AKfycbzYo7zZJvuBn6VRF4B_r7sCFBKyh48IW2hL7ZO0IivkZd5rUspCUaBypzn6-0O0EzdD/exec";
+
+let currentQR = "";
+
+// ======================================================
+// HÀM GỬI DỮ LIỆU
+// ======================================================
+
+async function sendData(data){
+
+  const response = await fetch(API_URL,{
+    method:"POST",
+    body:JSON.stringify(data)
+  });
+
+  const result = await response.json();
+
+  if(!result || result.success !== true){
+    throw new Error(result.message || "Máy chủ không xác nhận đăng ký.");
+  }
+
+  return result;
+}
+
+// ======================================================
+// ĐĂNG KÝ THĂM QUÂN NHÂN
+// ======================================================
+
+document.getElementById("visitForm").addEventListener("submit",async function(e){
+
+  e.preventDefault();
+
+  const statusEl = document.getElementById("status");
+  const submitBtn = document.getElementById("submitBtn");
+  const form = document.getElementById("visitForm");
+
+  const ngay = document.getElementById("ngaytham").value;
+  const batdau = document.getElementById("giobatdau").value;
+  const ketthuc = document.getElementById("gioketthuc").value;
+
+  if(!ngay || !batdau || !ketthuc){
+    statusEl.textContent = "Vui lòng nhập đầy đủ thời gian thăm.";
+    return;
+  }
+
+  if(ketthuc <= batdau){
+    statusEl.textContent = "Giờ kết thúc phải sau giờ bắt đầu.";
+    return;
+  }
+
+  const ngayVN = new Date(ngay + "T00:00:00")
+    .toLocaleDateString("vi-VN");
+
+  const duLieu = {
+    hoten:document.getElementById("hoten").value.trim(),
+    cccd:document.getElementById("cccd").value.trim(),
+    quanhe:document.getElementById("quanhe").value.trim(),
+    soluong:Number(document.getElementById("soluong").value),
+    phuongtien:document.getElementById("phuongtien").value.trim(),
+    quannhan:document.getElementById("quannhan").value.trim(),
+    sdt:document.getElementById("sdt").value.trim(),
+    tinhthanhpho:document.getElementById("tinhthanh").value.trim(),
+    donvi:document.getElementById("donvi").value.trim(),
+
+    dukienthoigiantham:
+      ngayVN + " - Từ " + batdau + " đến " + ketthuc,
+
+    trangthai:"Chờ duyệt"
+  };
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "ĐANG GỬI ĐĂNG KÝ...";
+  statusEl.style.color = "#0755a5";
+  statusEl.textContent = "Đang gửi thông tin, vui lòng chờ...";
+
+  try{
+
+    const result = await sendData(duLieu);
+
+    if(!result.maQR){
+      throw new Error("Đăng ký chưa có mã QR trả về. Vui lòng liên hệ cán bộ quản trị để kiểm tra.");
+    }
+
+    currentQR = result.maQR;
+
+    form.reset();
+
+    document.getElementById("giobatdau").value = "07:00";
+    document.getElementById("gioketthuc").value = "09:00";
+
+    statusEl.style.color = "#198754";
+    statusEl.textContent = "Đăng ký thành công! Mã QR của bạn ở bên dưới.";
+
+    createQR(currentQR);
+
+    document.getElementById("qrResult").style.display = "block";
+
+    document.getElementById("qrResult").scrollIntoView({
+      behavior:"smooth",
+      block:"center"
+    });
+
+  }catch(err){
+
+    console.error(err);
+
+    statusEl.style.color = "#c0392b";
+    statusEl.textContent =
+      "Không xác nhận được kết quả đăng ký: " + err.message +
+      ". Vui lòng kiểm tra danh sách đăng ký trước khi gửi lại để tránh trùng đơn.";
+
+  }finally{
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = "GỬI ĐĂNG KÝ";
+
+  }
+
+});
+
+// ======================================================
+// TẠO MÃ QR
+// ======================================================
+
+function createQR(maQR){
+
+  const qrBox = document.getElementById("qrcode");
+
+  qrBox.innerHTML = "";
+
+  document.getElementById("maQRText").textContent = maQR;
+
+  new QRCode(qrBox,{
+    text:maQR,
+    width:240,
+    height:240,
+    colorDark:"#000000",
+    colorLight:"#ffffff",
+    correctLevel:QRCode.CorrectLevel.H
+  });
+
+}
+
+// ======================================================
+// LẤY ẢNH QR
+// ======================================================
+
+function getQRImage(){
+
+  const qrBox = document.getElementById("qrcode");
+
+  const canvas = qrBox.querySelector("canvas");
+
+  if(canvas){
+    return canvas.toDataURL("image/png");
+  }
+
+  const img = qrBox.querySelector("img");
+
+  if(img){
+    return img.src;
+  }
+
+  throw new Error("Chưa có hình ảnh mã QR.");
+
+}
+
+// ======================================================
+// TẢI QR VỀ ĐIỆN THOẠI / MÁY TÍNH
+// ======================================================
+
+function downloadQR(){
+
+  if(!currentQR){
+    alert("Chưa có mã QR để tải.");
+    return;
+  }
+
+  try{
+
+    const link = document.createElement("a");
+
+    link.href = getQRImage();
+    link.download = "MA-QR-THAM-QUAN-NHAN.png";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+  }catch(err){
+    alert(err.message);
+  }
+
+}
+
+// ======================================================
+// IN MÃ QR
+// ======================================================
+
+function printQR(){
+
+  if(!currentQR){
+    alert("Chưa có mã QR để in.");
+    return;
+  }
+
+  try{
+
+    const image = getQRImage();
+
+    const win = window.open("","_blank");
+
+    if(!win){
+      alert("Trình duyệt đang chặn cửa sổ in. Vui lòng cho phép mở cửa sổ mới.");
+      return;
+    }
+
+    win.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+      <meta charset="UTF-8">
+      <title>Mã QR thăm quân nhân</title>
+      <style>
+        body{text-align:center;font-family:Arial;padding:30px}
+        img{width:280px;height:280px}
+        h2{color:#075b42}
+      </style>
+      </head>
+      <body>
+        <h2>MÃ QR ĐĂNG KÝ THĂM QUÂN NHÂN</h2>
+        <img src="${image}">
+        <p><strong>Mã đăng ký:</strong> ${currentQR}</p>
+        <p>Vui lòng xuất trình mã QR khi đến đơn vị.</p>
+      </body>
+      </html>
+    `);
+
+    win.document.close();
+    win.onload = function(){
+      win.print();
+    };
+
+  }catch(err){
+    alert(err.message);
+  }
+
+}
+
+// ======================================================
+// TRA CỨU TRẠNG THÁI THEO CCCD
+// ======================================================
+
+async function checkStatus(){
+
+  const c = document.getElementById("cccdCheck").value.trim();
+  const result = document.getElementById("statusResult");
+
+  result.style.display = "block";
+  document.getElementById("btnHide").style.display = "inline-block";
+  document.getElementById("btnShow").style.display = "none";
+
+  if(!c){
+    result.textContent = "Vui lòng nhập CCCD.";
+    return;
+  }
+
+  result.textContent = "Đang tra cứu...";
+
+  try{
+
+    const response = await fetch(
+      API_URL + "?cccd=" + encodeURIComponent(c)
+    );
+
+    const d = await response.json();
+
+    if(!Array.isArray(d) || d.length === 0){
+      result.textContent = "Không tìm thấy đăng ký.";
+      return;
+    }
+
+    result.innerHTML = "";
+
+    d.forEach(function(r,index){
+
+      const item = document.createElement("div");
+
+      item.style.cssText =
+        "padding:12px;margin-bottom:12px;border:1px solid #ddd;border-radius:10px";
+
+      const fields = [
+        ["Họ tên",r.hoten],
+        ["CCCD",r.cccd],
+        ["Quan hệ",r.quanhe],
+        ["Số lượng",r.soluong],
+        ["Phương tiện",r.phuongtien],
+        ["Quân nhân",r.quannhan],
+        ["SĐT",r.sdt],
+        ["Tỉnh/Thành",r.tinhthanhpho],
+        ["Đơn vị",r.donvi],
+        ["Dự kiến thời gian thăm",r.dukienthoigiantham],
+        ["Trạng thái",r.trangthai],
+        ["Thời gian vào",r.thoigianvao]
+      ];
+
+      fields.forEach(function(field){
+
+        const line = document.createElement("div");
+        const label = document.createElement("strong");
+
+        label.textContent = field[0] + ": ";
+
+        const value = document.createElement("span");
+        value.textContent = field[1] || "Chưa có thông tin";
+
+        if(field[0] === "Trạng thái"){
+          value.style.color =
+            r.trangthai === "Đã duyệt" ? "green" :
+            r.trangthai === "Đã vào" ? "#0755a5" :
+            r.trangthai === "Đã ra" ? "#666" : "#c07800";
+        }
+
+        line.appendChild(label);
+        line.appendChild(value);
+        item.appendChild(line);
+
+      });
+
+      result.appendChild(item);
+
+    });
+
+  }catch(err){
+
+    console.error(err);
+    result.textContent = "Lỗi tra cứu. Vui lòng thử lại.";
+
+  }
+
+}
+
+function hideStatus(){
+  document.getElementById("statusResult").style.display = "none";
+  document.getElementById("btnHide").style.display = "none";
+  document.getElementById("btnShow").style.display = "inline-block";
+}
+
+function showStatus(){
+  document.getElementById("statusResult").style.display = "block";
+  document.getElementById("btnHide").style.display = "inline-block";
+  document.getElementById("btnShow").style.display = "none";
+}
+
+</script>
+
+</body>
+</html>
